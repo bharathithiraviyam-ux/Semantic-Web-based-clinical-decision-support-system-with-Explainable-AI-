@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Knowledge Graph</title>
+
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            padding: 25px 5%;
+            color: white;
+            background: linear-gradient(135deg, #0f3d56, #176b87);
+        }
+
+        header h1 { margin: 0 0 8px; }
+        header p { margin: 0; }
+
+        .container {
+            width: 94%;
+            max-width: 1400px;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(15, 61, 86, 0.06);
+        }
+
+        h2 { color: #0f3d56; margin-top: 0; }
+
+        .topbar, .toolbar, .legend {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topbar { justify-content: space-between; }
+
+        .button {
+            display: inline-block;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #176b87;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            background: #e8f2f6;
+            color: #0f3d56;
+        }
+
+        .toolbar { margin-bottom: 15px; }
+
+        input[type="search"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #network {
+            width: 100%;
+            height: 570px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fbfdff;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .stat {
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .stat-label { color: #64748b; font-size: 13px; }
+        .stat-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #176b87;
+            margin-top: 8px;
+        }
+
+        .legend { margin-top: 15px; font-size: 13px; }
+        .legend-item { display: flex; align-items: center; gap: 7px; }
+
+        .dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .details {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 9px;
+            border-left: 4px solid #176b87;
+            overflow-wrap: anywhere;
+        }
+
+        .details p { margin: 6px 0; }
+        .muted { color: #64748b; font-size: 13px; }
+
+        .notice {
+            padding: 15px;
+            border-radius: 9px;
+            background: #fff8e1;
+            color: #6b4e00;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        th { background: #f1f5f9; color: #0f3d56; }
+
+        @media (max-width: 650px) {
+            .stats { grid-template-columns: 1fr; }
+            #network { height: 430px; }
+            .card { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Interactive Clinical Knowledge Graph</h1>
+    <p>Semantic Web-Based Clinical Decision Support System with Explainable AI</p>
+</header>
+
+<main class="container">
+
+    <section class="card topbar">
+        <div>
+            <h2>Knowledge Graph Explorer</h2>
+            <p class="muted">
+                Explore patient information, predicted conditions,
+                risk factors, semantic concepts and RDF relationships.
+            </p>
+        </div>
+        <a class="button secondary" href="/">Back to Prediction</a>
+    </section>
+
+    {% if graph_error|default('', true) %}
+    <section class="card notice">
+        <strong>Knowledge graph loading message</strong>
+        <p>{{ graph_error }}</p>
+    </section>
+    {% endif %}
+
+    {% if not graph_exists|default(false, true) %}
+    <section class="card">
+        <h2>No Knowledge Graph Available</h2>
+        <p>
+            Submit a patient assessment on the home page first.
+            The system generates the RDF knowledge graph during prediction.
+        </p>
+        <a class="button" href="/">Enter Patient Details</a>
+    </section>
+    {% else %}
+
+    {% set counts = graph_counts|default({}, true) %}
+    {% set nodes = graph_nodes|default([], true) %}
+    {% set edges = graph_edges|default([], true) %}
+    {% set triples = triple_rows|default([], true) %}
+    {% set attributes = patient_attributes|default([], true) %}
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">Total Nodes</div>
+            <div class="stat-value">{{ counts.get('nodes', nodes|length) }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Relationships</div>
+            <div class="stat-value">{{ counts.get('relationships', edges|length) }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">RDF Triples</div>
+            <div class="stat-value">{{ triples|length }}</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Explore the Graph</h2>
+
+        <div class="toolbar">
+            <input
+                type="search"
+                id="nodeSearch"
+                placeholder="Search patient, disease, risk factor or rule..."
+                aria-label="Search graph nodes">
+
+            <button class="button" id="searchButton" type="button">
+                Find Node
+            </button>
+
+            <button class="button secondary" id="resetButton" type="button">
+                Reset View
+            </button>
+        </div>
+
+        <div id="network"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot" style="background:#176b87"></span> Patient
+            </div>
+            <div class="legend-item">
+                <span class="dot" style="background:#dc6262"></span> Disease
+            </div>
+            <div class="legend-item">
+                <span class="dot" style="background:#e6a23c"></span> Risk factor
+            </div>
+            <div class="legend-item">
+                <span class="dot" style="background:#399b75"></span> Clinical rule
+            </div>
+            <div class="legend-item">
+                <span class="dot" style="background:#8466c7"></span> Semantic concept
+            </div>
+        </div>
+
+        <div class="details" id="nodeDetails" aria-live="polite">
+            <strong>Node details</strong>
+            <p>Click any node to see its information.</p>
+            <p class="muted">Drag nodes to rearrange the graph. Scroll to zoom.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Patient Attributes</h2>
+
+        {% if attributes %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Attribute</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in attributes %}
+                    <tr>
+                        <td>{{ item.attribute }}</td>
+                        <td>{{ item.value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No patient attributes were passed to this page.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>RDF Triple Explorer</h2>
+        <p class="muted">
+            Each row represents a subject–predicate–object relationship
+            stored in the RDF graph.
+        </p>
+
+        <div class="toolbar">
+            <input
+                type="search"
+                id="tripleSearch"
+                placeholder="Filter RDF triples..."
+                aria-label="Filter RDF triples">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Predicate</th>
+                        <th>Object</th>
+                    </tr>
+                </thead>
+                <tbody id="tripleTable">
+                    {% for triple in triples %}
+                    <tr>
+                        <td>{{ triple.subject }}</td>
+                        <td>{{ triple.predicate }}</td>
+                        <td>{{ triple.object }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">Displaying {{ triples|length }} RDF triples.</p>
+    </section>
+
+    <!--
+      Flask/Jinja values are placed in HTML attributes.
+      JavaScript reads these attributes rather than parsing Jinja syntax.
+    -->
+    <div
+        id="graphData"
+        data-nodes='{{ nodes|tojson|forceescape }}'
+        data-edges='{{ edges|tojson|forceescape }}'
+        hidden>
+    </div>
+
+    {% endif %}
+</main>
+
+{% if graph_exists|default(false, true) %}
+<script>
+(function () {
+    "use strict";
+
+    const dataElement = document.getElementById("graphData");
+    const networkElement = document.getElementById("network");
+    const detailsElement = document.getElementById("nodeDetails");
+
+    if (!dataElement || !networkElement || !detailsElement) {
+        return;
+    }
+
+    let rawNodes = [];
+    let rawEdges = [];
+
+    try {
+        rawNodes = JSON.parse(dataElement.dataset.nodes || "[]");
+        rawEdges = JSON.parse(dataElement.dataset.edges || "[]");
+    } catch (error) {
+        networkElement.textContent = "Could not read the graph data.";
+        console.error("Graph data parsing error:", error);
+        return;
+    }
+
+    if (typeof vis === "undefined") {
+        networkElement.textContent =
+            "The graph library could not load. Check your internet connection.";
+        return;
+    }
+
+    if (!rawNodes.length) {
+        networkElement.textContent =
+            "The RDF file exists, but no graph nodes were supplied by the Flask route.";
+        return;
+    }
+
+    const groupStyles = {
+        patient: { color: "#176b87", shape: "ellipse" },
+        disease: { color: "#dc6262", shape: "diamond" },
+        risk: { color: "#e6a23c", shape: "box" },
+        rule: { color: "#399b75", shape: "hexagon" },
+        concept: { color: "#8466c7", shape: "ellipse" },
+        other: { color: "#94a3b8", shape: "dot" }
+    };
+
+    const nodes = new vis.DataSet(rawNodes.map(function (node) {
+        const type = String(node.type || "other").toLowerCase();
+        const style = groupStyles[type] || groupStyles.other;
+
+        return {
+            id: node.id,
+            label: node.label || "Unnamed node",
+            group: type,
+            shape: style.shape,
+            color: {
+                background: style.color,
+                border: style.color,
+                highlight: {
+                    background: "#0f3d56",
+                    border: "#0f3d56"
+                }
+            },
+            font: { color: "#1f2937", size: 14, face: "Arial" },
+            title: "Label: " + (node.label || "Unnamed node") +
+                "\nType: " + type
+        };
+    }));
+
+    const edges = new vis.DataSet(rawEdges.map(function (edge, index) {
+        return {
+            id: index + 1,
+            from: edge.source,
+            to: edge.target,
+            label: edge.label || "",
+            arrows: "to",
+            font: { size: 10, align: "middle", background: "#ffffff" },
+            color: { color: "#94a3b8", highlight: "#176b87" },
+            smooth: { type: "dynamic" }
+        };
+    }));
+
+    const network = new vis.Network(
+        networkElement,
+        { nodes: nodes, edges: edges },
+        {
+            autoResize: true,
+            interaction: {
+                hover: true,
+                navigationButtons: true,
+                keyboard: true,
+                multiselect: true
+            },
+            physics: {
+                enabled: true,
+                stabilization: { iterations: 150 },
+                barnesHut: {
+                    gravitationalConstant: -3500,
+                    springLength: 150,
+                    springConstant: 0.04
+                }
+            },
+            nodes: { borderWidth: 2, margin: 12 },
+            edges: { width: 1.5 },
+            groups: {
+                patient: { size: 30 },
+                disease: { size: 25 },
+                risk: { size: 20 },
+                rule: { size: 20 },
+                concept: { size: 20 }
+            }
+        }
+    );
+
+    network.once("stabilizationIterationsDone", function () {
+        network.fit({
+            animation: { duration: 500, easingFunction: "easeInOutQuad" }
+        });
+    });
+
+    network.on("click", function (event) {
+        if (!event.nodes.length) {
+            detailsElement.innerHTML =
+                "<strong>Node details</strong><p>Click a node to view its information.</p>";
+            return;
+        }
+
+        const node = nodes.get(event.nodes[0]);
+        const connected = edges.get({
+            filter: function (edge) {
+                return edge.from === node.id || edge.to === node.id;
+            }
+        });
+
+        const title = document.createElement("strong");
+        title.textContent = node.label;
+
+        const type = document.createElement("p");
+        type.textContent = "Type: " + node.group;
+
+        const relationships = document.createElement("p");
+        relationships.textContent =
+            "Connected relationships: " + connected.length;
+
+        detailsElement.replaceChildren(title, type, relationships);
+    });
+
+    function findNode() {
+        const input = document.getElementById("nodeSearch");
+        const query = input.value.trim().toLowerCase();
+
+        if (!query) return;
+
+        const match = nodes.get().find(function (node) {
+            return String(node.label).toLowerCase().includes(query) ||
+                String(node.group).toLowerCase().includes(query);
+        });
+
+        if (!match) {
+            detailsElement.textContent = "No matching node found. Try another search.";
+            return;
+        }
+
+        network.selectNodes([match.id]);
+        network.focus(match.id, {
+            scale: 1.2,
+            animation: { duration: 500, easingFunction: "easeInOutQuad" }
+        });
+
+        detailsElement.textContent =
+            "Selected: " + match.label + " | Type: " + match.group;
+    }
+
+    document.getElementById("searchButton").addEventListener("click", findNode);
+
+    document.getElementById("nodeSearch").addEventListener(
+        "keydown",
+        function (event) {
+            if (event.key === "Enter") findNode();
+        }
+    );
+
+    document.getElementById("resetButton").addEventListener("click", function () {
+        network.unselectAll();
+        network.fit({
+            animation: { duration: 500, easingFunction: "easeInOutQuad" }
+        });
+        document.getElementById("nodeSearch").value = "";
+        detailsElement.textContent = "Click any node to see its information.";
+    });
+
+    const tripleSearch = document.getElementById("tripleSearch");
+    if (tripleSearch) {
+        tripleSearch.addEventListener("input", function () {
+            const query = this.value.toLowerCase();
+
+            document.querySelectorAll("#tripleTable tr").forEach(function (row) {
+                row.style.display =
+                    row.textContent.toLowerCase().includes(query) ? "" : "none";
+            });
+        });
+    }
+})();
+</script>
+{% endif %}
+
+</body>
+</html>

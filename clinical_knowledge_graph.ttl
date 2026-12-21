@@ -1,0 +1,331 @@
+@prefix clinical: <http://example.org/clinical-cdss#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+clinical:ClinicalRule a rdfs:Class .
+
+clinical:DiseaseCombination a rdfs:Class .
+
+clinical:Patient a rdfs:Class .
+
+clinical:RiskFactor a rdfs:Class .
+
+clinical:SemanticConcept a rdfs:Class .
+
+clinical:Patient1 a clinical:Patient ;
+    clinical:HbA1c_level "9.5"^^xsd:float ;
+    clinical:age "65.0"^^xsd:float ;
+    clinical:alcohol_intake "4.0"^^xsd:float ;
+    clinical:bmi "36.0"^^xsd:float ;
+    clinical:cholesterol "300.0"^^xsd:float ;
+    clinical:crp_level "8.0"^^xsd:float ;
+    clinical:diastolic_bp "110.0"^^xsd:float ;
+    clinical:education_level "Graduate" ;
+    clinical:employment_status "Employed" ;
+    clinical:family_history "Yes" ;
+    clinical:gender "Male" ;
+    clinical:glucose "220.0"^^xsd:float ;
+    clinical:hasRiskFactor clinical:RiskFactor_1,
+        clinical:RiskFactor_10,
+        clinical:RiskFactor_11,
+        clinical:RiskFactor_12,
+        clinical:RiskFactor_13,
+        clinical:RiskFactor_14,
+        clinical:RiskFactor_15,
+        clinical:RiskFactor_16,
+        clinical:RiskFactor_17,
+        clinical:RiskFactor_18,
+        clinical:RiskFactor_2,
+        clinical:RiskFactor_3,
+        clinical:RiskFactor_4,
+        clinical:RiskFactor_5,
+        clinical:RiskFactor_6,
+        clinical:RiskFactor_7,
+        clinical:RiskFactor_8,
+        clinical:RiskFactor_9 ;
+    clinical:hasSemanticConcept clinical:AgeObservation,
+        clinical:AgeRelatedRiskContext,
+        clinical:BMIObservation,
+        clinical:BloodPressureStatusObservation,
+        clinical:ClinicalRiskAssessment,
+        clinical:DiastolicBloodPressureObservation,
+        clinical:ElevatedBMIObservation,
+        clinical:ElevatedBloodPressureObservation,
+        clinical:ElevatedCRPObservation,
+        clinical:ElevatedGlucoseObservation,
+        clinical:ElevatedHbA1cObservation,
+        clinical:ElevatedHomocysteineObservation,
+        clinical:ElevatedLDLObservation,
+        clinical:ElevatedTotalCholesterolObservation,
+        clinical:ElevatedTriglyceridesObservation,
+        clinical:FamilyHistoryContext,
+        clinical:FamilyHistoryObservation,
+        clinical:GlucoseObservation,
+        clinical:HDLObservation,
+        clinical:HDLStatusObservation,
+        clinical:HbA1cObservation,
+        clinical:HighBloodPressureFlag,
+        clinical:HighLDLFlag,
+        clinical:HighSaltIntakeObservation,
+        clinical:HighStressObservation,
+        clinical:HighSugarConsumptionObservation,
+        clinical:LDLObservation,
+        clinical:LDLStatusObservation,
+        clinical:LowHDLFlag,
+        clinical:LowHDLObservation,
+        clinical:LowPhysicalActivityObservation,
+        clinical:PatientObservation,
+        clinical:PhysicalActivityObservation,
+        clinical:RuleBasedEvaluation,
+        clinical:ShortSleepObservation,
+        clinical:SleepDurationObservation,
+        clinical:SmokingStatusObservation,
+        clinical:StressLevelObservation,
+        clinical:SystolicBloodPressureObservation,
+        clinical:TotalCholesterolObservation,
+        clinical:TriglyceridesObservation ;
+    clinical:hdl "25.0"^^xsd:float ;
+    clinical:heart_rate "105.0"^^xsd:float ;
+    clinical:high_blood_pressure "Yes" ;
+    clinical:high_ldl_cholesterol "Yes" ;
+    clinical:homocysteine_level "18.0"^^xsd:float ;
+    clinical:ldl "200.0"^^xsd:float ;
+    clinical:low_hdl_cholesterol "Yes" ;
+    clinical:physical_activity "Low" ;
+    clinical:predictedCondition clinical:DI_HY ;
+    clinical:salt_intake "10.0"^^xsd:float ;
+    clinical:sleep_hours "5.0"^^xsd:float ;
+    clinical:smoking "Never" ;
+    clinical:stress_level "High" ;
+    clinical:sugar_consumption "High" ;
+    clinical:systolic_bp "180.0"^^xsd:float ;
+    clinical:triggeredRule clinical:Rule_1,
+        clinical:Rule_10,
+        clinical:Rule_11,
+        clinical:Rule_12,
+        clinical:Rule_13,
+        clinical:Rule_14,
+        clinical:Rule_15,
+        clinical:Rule_16,
+        clinical:Rule_17,
+        clinical:Rule_18,
+        clinical:Rule_2,
+        clinical:Rule_3,
+        clinical:Rule_4,
+        clinical:Rule_5,
+        clinical:Rule_6,
+        clinical:Rule_7,
+        clinical:Rule_8,
+        clinical:Rule_9 ;
+    clinical:triglycerides "300.0"^^xsd:float .
+
+clinical:AgeObservation a clinical:SemanticConcept .
+
+clinical:AgeRelatedRiskContext a clinical:SemanticConcept .
+
+clinical:BMIObservation a clinical:SemanticConcept .
+
+clinical:BloodPressureStatusObservation a clinical:SemanticConcept .
+
+clinical:ClinicalRiskAssessment a clinical:SemanticConcept .
+
+clinical:DI_HY a clinical:DiseaseCombination .
+
+clinical:DiastolicBloodPressureObservation a clinical:SemanticConcept .
+
+clinical:ElevatedBMIObservation a clinical:SemanticConcept .
+
+clinical:ElevatedBloodPressureObservation a clinical:SemanticConcept .
+
+clinical:ElevatedCRPObservation a clinical:SemanticConcept .
+
+clinical:ElevatedGlucoseObservation a clinical:SemanticConcept .
+
+clinical:ElevatedHbA1cObservation a clinical:SemanticConcept .
+
+clinical:ElevatedHomocysteineObservation a clinical:SemanticConcept .
+
+clinical:ElevatedLDLObservation a clinical:SemanticConcept .
+
+clinical:ElevatedTotalCholesterolObservation a clinical:SemanticConcept .
+
+clinical:ElevatedTriglyceridesObservation a clinical:SemanticConcept .
+
+clinical:FamilyHistoryContext a clinical:SemanticConcept .
+
+clinical:FamilyHistoryObservation a clinical:SemanticConcept .
+
+clinical:GlucoseObservation a clinical:SemanticConcept .
+
+clinical:HDLObservation a clinical:SemanticConcept .
+
+clinical:HDLStatusObservation a clinical:SemanticConcept .
+
+clinical:HbA1cObservation a clinical:SemanticConcept .
+
+clinical:HighBloodPressureFlag a clinical:SemanticConcept .
+
+clinical:HighLDLFlag a clinical:SemanticConcept .
+
+clinical:HighSaltIntakeObservation a clinical:SemanticConcept .
+
+clinical:HighStressObservation a clinical:SemanticConcept .
+
+clinical:HighSugarConsumptionObservation a clinical:SemanticConcept .
+
+clinical:LDLObservation a clinical:SemanticConcept .
+
+clinical:LDLStatusObservation a clinical:SemanticConcept .
+
+clinical:LowHDLFlag a clinical:SemanticConcept .
+
+clinical:LowHDLObservation a clinical:SemanticConcept .
+
+clinical:LowPhysicalActivityObservation a clinical:SemanticConcept .
+
+clinical:PatientObservation a clinical:SemanticConcept .
+
+clinical:PhysicalActivityObservation a clinical:SemanticConcept .
+
+clinical:RiskFactor_1 a clinical:RiskFactor ;
+    rdfs:label "HbA1c screening value is elevated (9.5%)." .
+
+clinical:RiskFactor_10 a clinical:RiskFactor ;
+    rdfs:label "Low physical activity is reported." .
+
+clinical:RiskFactor_11 a clinical:RiskFactor ;
+    rdfs:label "Family history is reported." .
+
+clinical:RiskFactor_12 a clinical:RiskFactor ;
+    rdfs:label "High stress level is reported." .
+
+clinical:RiskFactor_13 a clinical:RiskFactor ;
+    rdfs:label "High sugar consumption is reported." .
+
+clinical:RiskFactor_14 a clinical:RiskFactor ;
+    rdfs:label "Salt intake may be above 5 g/day if the entered unit is grams/day (10)." .
+
+clinical:RiskFactor_15 a clinical:RiskFactor ;
+    rdfs:label "Sleep duration is below 6 hours (5 hours)." .
+
+clinical:RiskFactor_16 a clinical:RiskFactor ;
+    rdfs:label "Age-related risk context: age 65 years." .
+
+clinical:RiskFactor_17 a clinical:RiskFactor ;
+    rdfs:label "CRP is at or above the configured flag (8; unit/reference range must be confirmed)." .
+
+clinical:RiskFactor_18 a clinical:RiskFactor ;
+    rdfs:label "Homocysteine is above the configured flag (18; unit/reference range must be confirmed)." .
+
+clinical:RiskFactor_2 a clinical:RiskFactor ;
+    rdfs:label "Glucose screening value is elevated (220 mg/dL)." .
+
+clinical:RiskFactor_3 a clinical:RiskFactor ;
+    rdfs:label "BMI is elevated (36)." .
+
+clinical:RiskFactor_4 a clinical:RiskFactor ;
+    rdfs:label "Blood-pressure screening flag: systolic BP 180 mmHg; diastolic BP 110 mmHg; high-blood-pressure field is marked Yes." .
+
+clinical:RiskFactor_5 a clinical:RiskFactor ;
+    rdfs:label "Total cholesterol is elevated (300 mg/dL)." .
+
+clinical:RiskFactor_6 a clinical:RiskFactor ;
+    rdfs:label "LDL cholesterol is elevated (200 mg/dL)." .
+
+clinical:RiskFactor_7 a clinical:RiskFactor ;
+    rdfs:label "Low HDL cholesterol flag is present (HDL: 25 mg/dL)." .
+
+clinical:RiskFactor_8 a clinical:RiskFactor ;
+    rdfs:label "Triglycerides are elevated (300 mg/dL)." .
+
+clinical:RiskFactor_9 a clinical:RiskFactor ;
+    rdfs:label "High LDL cholesterol is marked Yes in the patient input." .
+
+clinical:RuleBasedEvaluation a clinical:SemanticConcept .
+
+clinical:Rule_1 a clinical:ClinicalRule ;
+    rdfs:label "DI-01: HbA1c above configured threshold" ;
+    clinical:description "HbA1c is 9.5%. The configured screening threshold is 6.5% or higher; clinical assessment and confirmation are needed." .
+
+clinical:Rule_10 a clinical:ClinicalRule ;
+    rdfs:label "LIFE-02: Low physical activity reported" ;
+    clinical:description "The physical-activity field is marked Low." .
+
+clinical:Rule_11 a clinical:ClinicalRule ;
+    rdfs:label "CTX-01: Family history reported" ;
+    clinical:description "The family-history field is marked Yes. This is contextual risk information, not a diagnosis." .
+
+clinical:Rule_12 a clinical:ClinicalRule ;
+    rdfs:label "LIFE-03: High stress reported" ;
+    clinical:description "The stress-level field is marked High." .
+
+clinical:Rule_13 a clinical:ClinicalRule ;
+    rdfs:label "LIFE-04: High sugar consumption reported" ;
+    clinical:description "The sugar-consumption field is marked High." .
+
+clinical:Rule_14 a clinical:ClinicalRule ;
+    rdfs:label "LIFE-05: Salt intake above configured flag" ;
+    clinical:description "Salt intake is 10. This rule assumes grams per day; verify the unit used by your form and dataset." .
+
+clinical:Rule_15 a clinical:ClinicalRule ;
+    rdfs:label "LIFE-06: Short sleep duration reported" ;
+    clinical:description "Sleep duration is 5 hours. This is a contextual lifestyle flag, not a diagnosis." .
+
+clinical:Rule_16 a clinical:ClinicalRule ;
+    rdfs:label "CTX-02: Age-related risk context" ;
+    clinical:description "Age is 65 years. Age is a contextual risk factor and should not be interpreted alone." .
+
+clinical:Rule_17 a clinical:ClinicalRule ;
+    rdfs:label "CV-06: CRP above configured screening flag" ;
+    clinical:description "CRP is 8. Confirm units and laboratory reference range before interpretation." .
+
+clinical:Rule_18 a clinical:ClinicalRule ;
+    rdfs:label "CV-07: Homocysteine above configured flag" ;
+    clinical:description "Homocysteine is 18. Confirm units and laboratory reference range." .
+
+clinical:Rule_2 a clinical:ClinicalRule ;
+    rdfs:label "DI-03: Glucose above configured threshold" ;
+    clinical:description "Glucose is 220 mg/dL. A value of 126 mg/dL or higher can meet a diabetes screening threshold when fasting; measurement conditions and confirmation matter." .
+
+clinical:Rule_3 a clinical:ClinicalRule ;
+    rdfs:label "GEN-01: BMI in obesity screening range" ;
+    clinical:description "BMI is 36; BMI is a screening measure and must be interpreted in context." .
+
+clinical:Rule_4 a clinical:ClinicalRule ;
+    rdfs:label "HY-01: Blood-pressure risk flag" ;
+    clinical:description "Blood-pressure screening condition met: systolic BP 180 mmHg; diastolic BP 110 mmHg; high-blood-pressure field is marked Yes. Repeated measurements and clinical context are important." .
+
+clinical:Rule_5 a clinical:ClinicalRule ;
+    rdfs:label "CV-01: Total cholesterol at or above desirable boundary" ;
+    clinical:description "Total cholesterol is 300 mg/dL. Values below 200 mg/dL are commonly considered desirable, but overall risk determines interpretation." .
+
+clinical:Rule_6 a clinical:ClinicalRule ;
+    rdfs:label "CV-02: LDL cholesterol elevated" ;
+    clinical:description "LDL is 200 mg/dL, above the configured 130 mg/dL flag." .
+
+clinical:Rule_7 a clinical:ClinicalRule ;
+    rdfs:label "CV-03: Low HDL cholesterol flag" ;
+    clinical:description "HDL is 25 mg/dL and/or the low-HDL field is marked Yes." .
+
+clinical:Rule_8 a clinical:ClinicalRule ;
+    rdfs:label "CV-04: Triglycerides elevated" ;
+    clinical:description "Triglycerides are 300 mg/dL; fasting status can affect interpretation." .
+
+clinical:Rule_9 a clinical:ClinicalRule ;
+    rdfs:label "CV-05: High LDL categorical flag" ;
+    clinical:description "The high-LDL-cholesterol field is marked Yes." .
+
+clinical:ShortSleepObservation a clinical:SemanticConcept .
+
+clinical:SleepDurationObservation a clinical:SemanticConcept .
+
+clinical:SmokingStatusObservation a clinical:SemanticConcept .
+
+clinical:StressLevelObservation a clinical:SemanticConcept .
+
+clinical:SystolicBloodPressureObservation a clinical:SemanticConcept .
+
+clinical:TotalCholesterolObservation a clinical:SemanticConcept .
+
+clinical:TriglyceridesObservation a clinical:SemanticConcept .
+
